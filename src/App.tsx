@@ -11,13 +11,17 @@ import {
   ChevronLeft,
   ChevronRight,
   Code2,
+  FileCode2,
   FileText,
   Folder,
   FolderOpen,
   Home,
+  Languages,
   Menu,
   Moon,
   Network,
+  PanelLeftClose,
+  PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
   Search,
@@ -25,6 +29,8 @@ import {
   X,
 } from 'lucide-react';
 import { CHAPTERS, GLOSSARY_ITEMS, LEVELS, OPEN_SOURCE_LANGUAGES, getChapterMeta } from './data/bookletData';
+import { CHAPTER_TEXT_EN, EXTENDED_FILE_FORMATS, LEVEL_LABELS_EN } from './data/translationsAndFormats';
+import { useLanguage } from './i18n/LanguageContext';
 import { ChapterId } from './types/booklet';
 import { HomeView } from './components/HomeView';
 import { GraphView } from './components/GraphView';
@@ -57,8 +63,8 @@ import {
   LessonLinuxLanguages,
   LessonPython,
   LessonCapstone,
-  LessonFileTypes,
 } from './components/lessons/Level3Lessons';
+import { FileFormatsLesson } from './components/lessons/FileFormatsLesson';
 import { LessonOpenSource } from './components/lessons/OpenSourceLesson';
 import { ReferenceGlossaryView, ReferenceQuizView } from './components/lessons/ReferenceViews';
 
@@ -82,6 +88,7 @@ function loadJson<T>(key: string, fallback: T): T {
 type ViewId = ChapterId | 'graph' | 'page';
 
 export default function App() {
+  const { isEn, toggleLang, t } = useLanguage();
   const [history, setHistory] = useState<ViewId[]>(['home']);
   const [historyIdx, setHistoryIdx] = useState(0);
   const activeChapter = history[historyIdx];
@@ -230,13 +237,18 @@ export default function App() {
   // Quick Switcher search results
   const switcherResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const matchedChapters = CHAPTERS.filter(
-      (c) =>
-        !q ||
+    const matchedChapters = CHAPTERS.filter((c) => {
+      if (!q) return true;
+      const en = CHAPTER_TEXT_EN[c.id];
+      return (
         c.title.toLowerCase().includes(q) ||
         c.shortTitle.toLowerCase().includes(q) ||
-        c.subtitle.toLowerCase().includes(q)
-    ).slice(0, 8);
+        c.subtitle.toLowerCase().includes(q) ||
+        en.titleEn.toLowerCase().includes(q) ||
+        en.shortTitleEn.toLowerCase().includes(q) ||
+        en.subtitleEn.toLowerCase().includes(q)
+      );
+    }).slice(0, 8);
 
     const matchedLangs = q
       ? OPEN_SOURCE_LANGUAGES.filter(
@@ -247,13 +259,25 @@ export default function App() {
         ).slice(0, 5)
       : [];
 
+    const matchedFormats = q
+      ? EXTENDED_FILE_FORMATS.filter(
+          (f) =>
+            f.ext.toLowerCase().includes(q) ||
+            f.category.toLowerCase().includes(q) ||
+            f.categoryEn.toLowerCase().includes(q) ||
+            f.whatHe.toLowerCase().includes(q) ||
+            f.whatEn.toLowerCase().includes(q) ||
+            f.mimeOrSpec.toLowerCase().includes(q)
+        ).slice(0, 5)
+      : [];
+
     const matchedTerms = q
       ? GLOSSARY_ITEMS.filter(
           (g) => g.term.toLowerCase().includes(q) || g.definition.toLowerCase().includes(q)
         ).slice(0, 6)
       : [];
 
-    return { matchedChapters, matchedLangs, matchedTerms };
+    return { matchedChapters, matchedLangs, matchedFormats, matchedTerms };
   }, [searchQuery]);
 
   const renderLessonContent = (id: ChapterId) => {
@@ -307,7 +331,7 @@ export default function App() {
       case 'l3-capstone':
         return <LessonCapstone />;
       case 'l3-file-types':
-        return <LessonFileTypes />;
+        return <FileFormatsLesson />;
 
       case 'ref-quiz':
         return (
@@ -326,165 +350,197 @@ export default function App() {
     }
   };
 
-  const VaultTree = () => (
-    <div className="flex flex-col h-full">
-      {/* Vault Name & Search */}
-      <div className="p-3 space-y-2.5 border-b border-[var(--ob-border)]">
-        <button
-          type="button"
-          onClick={() => navigate('home')}
-          className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-right hover:bg-[var(--ob-hover)] transition-colors cursor-pointer"
-        >
-          <span className="w-2 h-2 rounded-sm bg-[var(--ob-accent)] shrink-0" />
-          <span className="font-semibold text-sm text-[var(--ob-text)] truncate">עולם המושגים של AI</span>
-        </button>
+  const VaultTree = () => {
+    const FolderCollapsedIcon = isEn ? ChevronRight : ChevronLeft;
+    return (
+      <div className="flex flex-col h-full">
+        {/* Vault Name & Search */}
+        <div className="p-3 space-y-2.5 border-b border-[var(--ob-border)]">
+          <button
+            type="button"
+            onClick={() => navigate('home')}
+            className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-[var(--ob-hover)] transition-colors cursor-pointer ${
+              isEn ? 'text-left' : 'text-right'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-sm bg-[var(--ob-accent)] shrink-0" />
+            <span className="font-semibold text-sm text-[var(--ob-text)] truncate">
+              {t('עולם המושגים של AI', 'AI Concepts Vault')}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setQuickSwitcherOpen(true)}
-          className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md border border-[var(--ob-border)] bg-[var(--ob-canvas)] text-xs text-[var(--ob-text-faint)] hover:text-[var(--ob-text)] hover:border-[var(--ob-border-strong)] transition-colors cursor-pointer"
-        >
-          <span className="flex items-center gap-1.5">
-            <Search className="w-3.5 h-3.5" />
-            <span>חיפוש בכספת...</span>
-          </span>
-          <kbd dir="ltr" className="font-mono text-[10px]">
-            ⌘K
-          </kbd>
-        </button>
-      </div>
-
-      {/* File Explorer Tree */}
-      <div className="flex-1 overflow-y-auto p-2 space-y-1">
-        <button
-          type="button"
-          onClick={() => navigate('home')}
-          className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors cursor-pointer ${
-            activeChapter === 'home'
-              ? 'bg-[var(--ob-accent-soft)] text-[var(--ob-accent)] font-medium'
-              : 'text-[var(--ob-text-muted)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)]'
-          }`}
-        >
-          <Home className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">מפת תוכן (ראשי)</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => navigate('graph')}
-          className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors cursor-pointer ${
-            activeChapter === 'graph'
-              ? 'bg-[var(--ob-accent-soft)] text-[var(--ob-accent)] font-medium'
-              : 'text-[var(--ob-text-muted)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)]'
-          }`}
-        >
-          <Network className="w-3.5 h-3.5 shrink-0 text-[var(--ob-accent)]" />
-          <span className="truncate">מפת קשרים (Graph)</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => navigate('page')}
-          className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors cursor-pointer ${
-            activeChapter === 'page'
-              ? 'bg-[var(--ob-accent-soft)] text-[var(--ob-accent)] font-medium'
-              : 'text-[var(--ob-text-muted)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)]'
-          }`}
-        >
-          <BookOpenText className="w-3.5 h-3.5 shrink-0 text-[var(--ob-green)]" />
-          <span className="truncate">קריאה כדף רציף</span>
-        </button>
-
-        {LEVELS.map((lvl) => {
-          const items = CHAPTERS.filter((c) => c.level === lvl.id);
-          const isOpen = !!expandedFolders[lvl.id];
-          const doneInLvl = items.filter((c) => completedChapters[c.id]).length;
-
-          return (
-            <div key={lvl.id} className="pt-1">
-              <button
-                type="button"
-                onClick={() => setExpandedFolders((p) => ({ ...p, [lvl.id]: !p[lvl.id] }))}
-                className="w-full flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-md text-[12.5px] font-semibold text-[var(--ob-text)] hover:bg-[var(--ob-hover)] transition-colors cursor-pointer"
-              >
-                <span className="flex items-center gap-1.5 min-w-0">
-                  {isOpen ? (
-                    <ChevronDown className="w-3.5 h-3.5 text-[var(--ob-text-faint)] shrink-0" />
-                  ) : (
-                    <ChevronLeft className="w-3.5 h-3.5 text-[var(--ob-text-faint)] shrink-0" />
-                  )}
-                  {isOpen ? (
-                    <FolderOpen className="w-3.5 h-3.5 text-[var(--ob-accent)] shrink-0" />
-                  ) : (
-                    <Folder className="w-3.5 h-3.5 text-[var(--ob-text-faint)] shrink-0" />
-                  )}
-                  <span className="truncate">{lvl.shortTitle}</span>
-                </span>
-                <span className="text-[11px] font-mono text-[var(--ob-text-faint)] tabular-nums shrink-0">
-                  {doneInLvl}/{items.length}
-                </span>
-              </button>
-
-              {isOpen && (
-                <div className="mr-4 pr-2 border-r border-[var(--ob-border)] mt-0.5 space-y-0.5">
-                  {items.map((chap) => {
-                    const isActive = chap.id === activeChapter;
-                    const isDone = !!completedChapters[chap.id];
-                    return (
-                      <button
-                        key={chap.id}
-                        type="button"
-                        onClick={() => navigate(chap.id)}
-                        className={`w-full text-right px-2 py-1.5 rounded-md text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                          isActive
-                            ? 'bg-[var(--ob-accent-soft)] text-[var(--ob-accent)] font-medium'
-                            : 'text-[var(--ob-text-muted)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)]'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          {isDone ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--ob-green)] shrink-0" />
-                          ) : chap.id === 'l3-open-source' ? (
-                            <Code2 className="w-3.5 h-3.5 text-[var(--ob-accent)] shrink-0" />
-                          ) : (
-                            <FileText className="w-3.5 h-3.5 opacity-60 shrink-0" />
-                          )}
-                          <span className="truncate">{chap.shortTitle}</span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Vault Status Footer */}
-      <div className="p-3 border-t border-[var(--ob-border)] text-[11px] text-[var(--ob-text-faint)] space-y-1.5 tabular-nums">
-        <div className="flex items-center justify-between">
-          <span>פתקים שנלמדו</span>
-          <span>
-            {totalDone} / {CHAPTERS.length}
-          </span>
+          <button
+            type="button"
+            onClick={() => setQuickSwitcherOpen(true)}
+            className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md border border-[var(--ob-border)] bg-[var(--ob-canvas)] text-xs text-[var(--ob-text-faint)] hover:text-[var(--ob-text)] hover:border-[var(--ob-border-strong)] transition-colors cursor-pointer"
+          >
+            <span className="flex items-center gap-1.5">
+              <Search className="w-3.5 h-3.5" />
+              <span>{t('חיפוש בכספת...', 'Search vault...')}</span>
+            </span>
+            <kbd dir="ltr" className="font-mono text-[10px]">
+              ⌘K
+            </kbd>
+          </button>
         </div>
-        <div className="w-full h-1 rounded-full bg-[var(--ob-border)] overflow-hidden">
-          <div
-            className="h-full bg-[var(--ob-accent)] transition-all duration-300"
-            style={{ width: `${(totalDone / CHAPTERS.length) * 100}%` }}
-          />
+
+        {/* File Explorer Tree */}
+        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+          <button
+            type="button"
+            onClick={() => navigate('home')}
+            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors cursor-pointer ${
+              activeChapter === 'home'
+                ? 'bg-[var(--ob-accent-soft)] text-[var(--ob-accent)] font-medium'
+                : 'text-[var(--ob-text-muted)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)]'
+            }`}
+          >
+            <Home className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{t('מפת תוכן (ראשי)', 'Map of Content')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('graph')}
+            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors cursor-pointer ${
+              activeChapter === 'graph'
+                ? 'bg-[var(--ob-accent-soft)] text-[var(--ob-accent)] font-medium'
+                : 'text-[var(--ob-text-muted)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)]'
+            }`}
+          >
+            <Network className="w-3.5 h-3.5 shrink-0 text-[var(--ob-accent)]" />
+            <span className="truncate">{t('מפת קשרים (Graph)', 'Graph Map')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('page')}
+            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors cursor-pointer ${
+              activeChapter === 'page'
+                ? 'bg-[var(--ob-accent-soft)] text-[var(--ob-accent)] font-medium'
+                : 'text-[var(--ob-text-muted)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)]'
+            }`}
+          >
+            <BookOpenText className="w-3.5 h-3.5 shrink-0 text-[var(--ob-green)]" />
+            <span className="truncate">{t('קריאה כדף רציף', 'Continuous Page')}</span>
+          </button>
+
+          {LEVELS.map((lvl) => {
+            const items = CHAPTERS.filter((c) => c.level === lvl.id);
+            const isOpen = !!expandedFolders[lvl.id];
+            const doneInLvl = items.filter((c) => completedChapters[c.id]).length;
+            const folderLabel = isEn ? LEVEL_LABELS_EN[lvl.id].shortTitle : lvl.shortTitle;
+
+            return (
+              <div key={lvl.id} className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setExpandedFolders((p) => ({ ...p, [lvl.id]: !p[lvl.id] }))}
+                  className="w-full flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-md text-[12.5px] font-semibold text-[var(--ob-text)] hover:bg-[var(--ob-hover)] transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    {isOpen ? (
+                      <ChevronDown className="w-3.5 h-3.5 text-[var(--ob-text-faint)] shrink-0" />
+                    ) : (
+                      <FolderCollapsedIcon className="w-3.5 h-3.5 text-[var(--ob-text-faint)] shrink-0" />
+                    )}
+                    {isOpen ? (
+                      <FolderOpen className="w-3.5 h-3.5 text-[var(--ob-accent)] shrink-0" />
+                    ) : (
+                      <Folder className="w-3.5 h-3.5 text-[var(--ob-text-faint)] shrink-0" />
+                    )}
+                    <span className="truncate">{folderLabel}</span>
+                  </span>
+                  <span className="text-[11px] font-mono text-[var(--ob-text-faint)] tabular-nums shrink-0">
+                    {doneInLvl}/{items.length}
+                  </span>
+                </button>
+
+                {isOpen && (
+                  <div className="ms-4 ps-2 border-s border-[var(--ob-border)] mt-0.5 space-y-0.5">
+                    {items.map((chap) => {
+                      const isActive = chap.id === activeChapter;
+                      const isDone = !!completedChapters[chap.id];
+                      const chapLabel = isEn ? CHAPTER_TEXT_EN[chap.id].shortTitleEn : chap.shortTitle;
+                      return (
+                        <button
+                          key={chap.id}
+                          type="button"
+                          onClick={() => navigate(chap.id)}
+                          className={`w-full px-2 py-1.5 rounded-md text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                            isEn ? 'text-left' : 'text-right'
+                          } ${
+                            isActive
+                              ? 'bg-[var(--ob-accent-soft)] text-[var(--ob-accent)] font-medium'
+                              : 'text-[var(--ob-text-muted)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)]'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            {isDone ? (
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--ob-green)] shrink-0" />
+                            ) : chap.id === 'l3-open-source' ? (
+                              <Code2 className="w-3.5 h-3.5 text-[var(--ob-accent)] shrink-0" />
+                            ) : chap.id === 'l3-file-types' ? (
+                              <FileCode2 className="w-3.5 h-3.5 text-[var(--ob-blue)] shrink-0" />
+                            ) : (
+                              <FileText className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                            )}
+                            <span className="truncate">{chapLabel}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Vault Status Footer */}
+        <div className="p-3 border-t border-[var(--ob-border)] text-[11px] text-[var(--ob-text-faint)] space-y-1.5 tabular-nums">
+          <div className="flex items-center justify-between">
+            <span>{t('פתקים שנלמדו', 'Notes completed')}</span>
+            <span>
+              {totalDone} / {CHAPTERS.length}
+            </span>
+          </div>
+          <div className="w-full h-1 rounded-full bg-[var(--ob-border)] overflow-hidden">
+            <div
+              className="h-full bg-[var(--ob-accent)] transition-all duration-300"
+              style={{ width: `${(totalDone / CHAPTERS.length) * 100}%` }}
+            />
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  };
+
+  const BackIcon = isEn ? ChevronLeft : ChevronRight;
+  const ForwardIcon = isEn ? ChevronRight : ChevronLeft;
+  const SidebarCloseIcon = isEn ? PanelLeftClose : PanelRightClose;
+  const SidebarOpenIcon = isEn ? PanelLeftOpen : PanelRightOpen;
+
+  const activeTabLabel =
+    activeChapter === 'graph'
+      ? t('מפת קשרים', 'Graph Map')
+      : activeChapter === 'page'
+      ? t('מצב דף', 'Page Mode')
+      : currentMeta
+      ? isEn
+        ? CHAPTER_TEXT_EN[currentMeta.id].shortTitleEn
+        : currentMeta.shortTitle
+      : t('מפת תוכן', 'Map of Content');
 
   return (
-    <div className="min-h-screen flex bg-[var(--ob-canvas)] text-[var(--ob-text)] transition-colors" dir="rtl">
+    <div
+      className="min-h-screen flex bg-[var(--ob-canvas)] text-[var(--ob-text)] transition-colors"
+      dir={isEn ? 'ltr' : 'rtl'}
+    >
       {/* Desktop Obsidian Sidebar (Vault Explorer) */}
       <aside
-        className={`hidden lg:block shrink-0 bg-[var(--ob-sidebar)] border-l border-[var(--ob-border)] sticky top-0 h-screen overflow-hidden transition-all duration-200 ${
-          sidebarOpen ? 'w-[256px]' : 'w-0 border-l-0'
+        className={`hidden lg:block shrink-0 bg-[var(--ob-sidebar)] border-e border-[var(--ob-border)] sticky top-0 h-screen overflow-hidden transition-all duration-200 ${
+          sidebarOpen ? 'w-[256px]' : 'w-0 border-e-0'
         }`}
       >
         <div className="w-[256px] h-full">
@@ -500,7 +556,7 @@ export default function App() {
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-[272px] max-w-[85vw] h-full bg-[var(--ob-sidebar)] border-l border-[var(--ob-border-strong)] shadow-2xl">
+          <aside className="relative z-10 w-[272px] max-w-[85vw] h-full bg-[var(--ob-sidebar)] border-e border-[var(--ob-border-strong)] shadow-2xl">
             <VaultTree />
           </aside>
         </div>
@@ -516,46 +572,46 @@ export default function App() {
               type="button"
               onClick={() => setSidebarOpen((v) => !v)}
               className="hidden lg:inline-flex p-1.5 rounded text-[var(--ob-text-faint)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)] cursor-pointer transition-colors"
-              aria-label="הצג או הסתר סרגל צד"
-              title="הצג או הסתר כספת"
+              aria-label={t('הצג או הסתר סרגל צד', 'Toggle sidebar')}
+              title={t('הצג או הסתר כספת', 'Toggle vault explorer')}
             >
-              {sidebarOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
+              {sidebarOpen ? <SidebarCloseIcon className="w-4 h-4" /> : <SidebarOpenIcon className="w-4 h-4" />}
             </button>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               className="lg:hidden inline-flex p-1.5 rounded text-[var(--ob-text-muted)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)] cursor-pointer"
-              aria-label="פתח תפריט פרקים"
+              aria-label={t('פתח תפריט פרקים', 'Open chapters menu')}
             >
               <Menu className="w-4 h-4" />
             </button>
 
             {/* Back / Forward note history */}
-            <div className="flex items-center gap-0.5 mr-0.5">
+            <div className="flex items-center gap-0.5 ms-0.5">
               <button
                 type="button"
                 disabled={historyIdx <= 0}
                 onClick={goBack}
                 className="p-1 rounded text-[var(--ob-text-faint)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)] disabled:opacity-25 cursor-pointer"
-                aria-label="הפתק הקודם"
+                aria-label={t('הפתק הקודם', 'Previous note')}
               >
-                <ChevronRight className="w-3.5 h-3.5" />
+                <BackIcon className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 disabled={historyIdx >= history.length - 1}
                 onClick={goForward}
                 className="p-1 rounded text-[var(--ob-text-faint)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)] disabled:opacity-25 cursor-pointer"
-                aria-label="הפתק הבא"
+                aria-label={t('הפתק הבא', 'Next note')}
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ForwardIcon className="w-3.5 h-3.5" />
               </button>
             </div>
 
             {/* Active Obsidian Note Tab */}
-            <div className="h-full flex items-center mr-2">
-              <div className="h-full flex items-center gap-2 px-3 bg-[var(--ob-canvas)] border-x border-[var(--ob-border)] text-xs font-medium text-[var(--ob-text)] min-w-0 max-w-[260px] sm:max-w-[340px] relative">
+            <div className="h-full flex items-center ms-2">
+              <div className="h-full flex items-center gap-2 px-3 bg-[var(--ob-canvas)] border-x border-[var(--ob-border)] text-xs font-medium text-[var(--ob-text)] min-w-0 max-w-[220px] sm:max-w-[320px] relative">
                 <span className="absolute top-0 inset-x-0 h-[2px] bg-[var(--ob-accent)]" aria-hidden="true" />
                 {activeChapter === 'graph' ? (
                   <Network className="w-3.5 h-3.5 text-[var(--ob-accent)] shrink-0" />
@@ -563,25 +619,19 @@ export default function App() {
                   <BookOpenText className="w-3.5 h-3.5 text-[var(--ob-green)] shrink-0" />
                 ) : currentMeta?.id === 'l3-open-source' ? (
                   <Code2 className="w-3.5 h-3.5 text-[var(--ob-accent)] shrink-0" />
+                ) : currentMeta?.id === 'l3-file-types' ? (
+                  <FileCode2 className="w-3.5 h-3.5 text-[var(--ob-blue)] shrink-0" />
                 ) : currentMeta ? (
                   <FileText className="w-3.5 h-3.5 text-[var(--ob-text-faint)] shrink-0" />
                 ) : (
                   <Home className="w-3.5 h-3.5 text-[var(--ob-accent)] shrink-0" />
                 )}
-                <span className="truncate">
-                  {activeChapter === 'graph'
-                    ? 'מפת קשרים'
-                    : activeChapter === 'page'
-                    ? 'מצב דף'
-                    : currentMeta
-                    ? currentMeta.shortTitle
-                    : 'מפת תוכן'}
-                </span>
+                <span className="truncate">{activeTabLabel}</span>
               </div>
             </div>
           </div>
 
-          {/* Right controls: Page Mode + Graph Map + Open Source shortcut + Quick Switcher + Theme Toggle */}
+          {/* Right controls: Page Mode + Graph Map + Open Source + Search + Language Toggle + Theme */}
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
@@ -593,7 +643,7 @@ export default function App() {
               }`}
             >
               <BookOpenText className="w-3.5 h-3.5 text-[var(--ob-green)]" />
-              <span>מצב דף</span>
+              <span className="hidden sm:inline">{t('מצב דף', 'Page Mode')}</span>
             </button>
 
             <button
@@ -606,7 +656,7 @@ export default function App() {
               }`}
             >
               <Network className="w-3.5 h-3.5 text-[var(--ob-accent)]" />
-              <span className="hidden sm:inline">מפה אינטראקטיבית</span>
+              <span className="hidden sm:inline">{t('מפה אינטראקטיבית', 'Graph Map')}</span>
             </button>
 
             <button
@@ -615,25 +665,40 @@ export default function App() {
               className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-[var(--ob-text-muted)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Code2 className="w-3.5 h-3.5 text-[var(--ob-accent)]" />
-              <span>קוד פתוח</span>
+              <span>{t('קוד פתוח', 'Open Source')}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setQuickSwitcherOpen(true)}
               className="p-1.5 rounded-md text-[var(--ob-text-muted)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)] cursor-pointer"
-              aria-label="חיפוש מהיר"
-              title="חיפוש מהיר (Ctrl+K)"
+              aria-label={t('חיפוש מהיר', 'Quick switcher')}
+              title={t('חיפוש מהיר (Ctrl+K)', 'Quick switcher (Ctrl+K)')}
             >
               <Search className="w-4 h-4" />
             </button>
 
             <button
               type="button"
-              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              onClick={toggleLang}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[var(--ob-border)] bg-[var(--ob-surface)] hover:border-[var(--ob-accent)] text-[11px] font-mono font-semibold text-[var(--ob-text)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              aria-label={t('Switch language to English', 'החלף שפה לעברית')}
+              title={t('החלף שפה לאנגלית (English)', 'Switch to Hebrew (עברית)')}
+            >
+              <Languages className="w-3.5 h-3.5 text-[var(--ob-accent)]" />
+              <span>{isEn ? 'עב' : 'EN'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               className="p-1.5 rounded-md text-[var(--ob-text-muted)] hover:bg-[var(--ob-hover)] hover:text-[var(--ob-text)] cursor-pointer"
-              aria-label={theme === 'dark' ? 'עבור למצב בהיר' : 'עבור למצב כהה'}
-              title={theme === 'dark' ? 'מצב בהיר' : 'מצב כהה (Obsidian)'}
+              aria-label={
+                theme === 'dark'
+                  ? t('עבור למצב בהיר', 'Switch to light mode')
+                  : t('עבור למצב כהה', 'Switch to dark mode')
+              }
+              title={theme === 'dark' ? t('מצב בהיר', 'Light mode') : t('מצב כהה (Obsidian)', 'Dark mode (Obsidian)')}
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -673,28 +738,39 @@ export default function App() {
                 <ChapterHeader
                   level={currentMeta.level}
                   pageNumber={currentMeta.pageNumber}
-                  title={currentMeta.title}
-                  subtitle={currentMeta.subtitle}
+                  title={isEn ? CHAPTER_TEXT_EN[currentMeta.id].titleEn : currentMeta.title}
+                  subtitle={isEn ? CHAPTER_TEXT_EN[currentMeta.id].subtitleEn : currentMeta.subtitle}
                   estimatedMinutes={currentMeta.estimatedMinutes}
                   isCompleted={!!completedChapters[currentMeta.id]}
                   onToggleComplete={() => toggleComplete(currentMeta.id)}
                 />
 
-                <article>{renderLessonContent(currentMeta.id)}</article>
+                {isEn && currentMeta.id !== 'l3-file-types' && (
+                  <p className="mb-5 text-xs text-[var(--ob-text-faint)] border-b border-[var(--ob-border)] pb-3">
+                    Navigation, headers, graph map, and the 30 file formats explorer are translated into English. Original course booklet lesson prose below remains in Hebrew.
+                  </p>
+                )}
+
+                <article dir={currentMeta.id === 'l3-file-types' ? (isEn ? 'ltr' : 'rtl') : 'rtl'}>
+                  {renderLessonContent(currentMeta.id)}
+                </article>
 
                 {/* Obsidian-style Related Glossary Links / Backlinks */}
                 {relatedTerms.length > 0 && currentMeta.id !== 'ref-glossary' && (
                   <section className="mt-10 pt-5 border-t border-[var(--ob-border)]">
                     <div className="flex items-center justify-between mb-3">
                       <p className="text-xs font-semibold text-[var(--ob-text-faint)]">
-                        מושגים מקושרים מפתק זה ({relatedTerms.length})
+                        {t(
+                          `מושגים מקושרים מפתק זה (${relatedTerms.length})`,
+                          `Linked glossary terms (${relatedTerms.length})`
+                        )}
                       </p>
                       <button
                         type="button"
                         onClick={() => navigate('ref-glossary')}
                         className="text-xs text-[var(--ob-accent)] hover:underline cursor-pointer"
                       >
-                        לכל המילון ←
+                        {t('לכל המילון ←', 'All glossary terms →')}
                       </button>
                     </div>
                     <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
@@ -713,8 +789,22 @@ export default function App() {
                 )}
 
                 <ChapterFooter
-                  prevChapter={prevChapter ? { id: prevChapter.id, title: prevChapter.shortTitle } : undefined}
-                  nextChapter={nextChapter ? { id: nextChapter.id, title: nextChapter.shortTitle } : undefined}
+                  prevChapter={
+                    prevChapter
+                      ? {
+                          id: prevChapter.id,
+                          title: isEn ? CHAPTER_TEXT_EN[prevChapter.id].shortTitleEn : prevChapter.shortTitle,
+                        }
+                      : undefined
+                  }
+                  nextChapter={
+                    nextChapter
+                      ? {
+                          id: nextChapter.id,
+                          title: isEn ? CHAPTER_TEXT_EN[nextChapter.id].shortTitleEn : nextChapter.shortTitle,
+                        }
+                      : undefined
+                  }
                   isCompleted={!!completedChapters[currentMeta.id]}
                   onToggleComplete={() => toggleComplete(currentMeta.id)}
                   onNavigate={navigate}
@@ -727,9 +817,17 @@ export default function App() {
 
         {/* Quiet Obsidian-style status footer */}
         <footer className="border-t border-[var(--ob-border)] bg-[var(--ob-sidebar)] px-5 py-2.5 text-[11px] text-[var(--ob-text-faint)] flex flex-wrap items-center justify-between gap-2 tabular-nums">
-          <span>כספת למידה · עולם המושגים של AI ושפות קוד פתוח</span>
           <span>
-            {totalDone} / {CHAPTERS.length} פרקים · {GLOSSARY_ITEMS.length} מושגים · {OPEN_SOURCE_LANGUAGES.length} שפות
+            {t(
+              'כספת למידה · עולם המושגים של AI, שפות קוד פתוח ופורמטי קבצים',
+              'Learning Vault · AI Concepts, Open Source Languages & File Formats'
+            )}
+          </span>
+          <span>
+            {t(
+              `${totalDone} / ${CHAPTERS.length} פרקים · ${GLOSSARY_ITEMS.length} מושגים · ${EXTENDED_FILE_FORMATS.length} פורמטים · ${OPEN_SOURCE_LANGUAGES.length} שפות`,
+              `${totalDone} / ${CHAPTERS.length} notes · ${GLOSSARY_ITEMS.length} terms · ${EXTENDED_FILE_FORMATS.length} formats · ${OPEN_SOURCE_LANGUAGES.length} languages`
+            )}
           </span>
         </footer>
       </div>
@@ -751,14 +849,17 @@ export default function App() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="מצא פרק, שפת קוד פתוח או מושג..."
+                placeholder={t(
+                  'מצא פרק, שפת קוד פתוח, פורמט קובץ או מושג...',
+                  'Find a chapter, language, file format, or glossary term...'
+                )}
                 className="flex-1 bg-transparent text-sm text-[var(--ob-text)] placeholder:text-[var(--ob-text-faint)] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setQuickSwitcherOpen(false)}
                 className="p-1 rounded hover:bg-[var(--ob-hover)] text-[var(--ob-text-faint)] cursor-pointer"
-                aria-label="סגור"
+                aria-label={t('סגור', 'Close')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -768,19 +869,54 @@ export default function App() {
               {/* Chapters */}
               {switcherResults.matchedChapters.length > 0 && (
                 <div>
-                  <p className="px-2.5 py-1 text-[11px] font-semibold text-[var(--ob-text-faint)]">פרקים ופתקים</p>
+                  <p className="px-2.5 py-1 text-[11px] font-semibold text-[var(--ob-text-faint)]">
+                    {t('פרקים ופתקים', 'Chapters & notes')}
+                  </p>
                   {switcherResults.matchedChapters.map((c) => (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => navigate(c.id)}
-                      className="w-full text-right px-3 py-2 rounded-lg hover:bg-[var(--ob-accent-soft)] flex items-center justify-between gap-3 cursor-pointer"
+                      className={`w-full px-3 py-2 rounded-lg hover:bg-[var(--ob-accent-soft)] flex items-center justify-between gap-3 cursor-pointer ${
+                        isEn ? 'text-left' : 'text-right'
+                      }`}
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         <FileText className="w-3.5 h-3.5 text-[var(--ob-accent)] shrink-0" />
-                        <span className="text-sm text-[var(--ob-text)] truncate">{c.title}</span>
+                        <span className="text-sm text-[var(--ob-text)] truncate">
+                          {isEn ? CHAPTER_TEXT_EN[c.id].titleEn : c.title}
+                        </span>
                       </span>
                       <span className="text-[11px] font-mono text-[var(--ob-text-faint)] shrink-0">{c.pageNumber}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* File Formats */}
+              {switcherResults.matchedFormats.length > 0 && (
+                <div>
+                  <p className="px-2.5 py-1 text-[11px] font-semibold text-[var(--ob-text-faint)]">
+                    {t('פורמטי קבצים (מחשב, רשת, 3D ו־GIS)', 'File formats (Computer, Web, 3D & GIS)')}
+                  </p>
+                  {switcherResults.matchedFormats.map((f) => (
+                    <button
+                      key={f.ext}
+                      type="button"
+                      onClick={() => navigate('l3-file-types')}
+                      className={`w-full px-3 py-2 rounded-lg hover:bg-[var(--ob-accent-soft)] flex items-center justify-between gap-3 cursor-pointer ${
+                        isEn ? 'text-left' : 'text-right'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <FileCode2 className="w-3.5 h-3.5 text-[var(--ob-blue)] shrink-0" />
+                        <span dir="ltr" className="font-mono text-sm font-semibold text-[var(--ob-text)] shrink-0">
+                          {f.ext}
+                        </span>
+                        <span className="text-xs text-[var(--ob-text-faint)] truncate">
+                          {isEn ? f.whatEn : f.whatHe}
+                        </span>
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -789,13 +925,17 @@ export default function App() {
               {/* Open Source Languages */}
               {switcherResults.matchedLangs.length > 0 && (
                 <div>
-                  <p className="px-2.5 py-1 text-[11px] font-semibold text-[var(--ob-text-faint)]">שפות קוד פתוח</p>
+                  <p className="px-2.5 py-1 text-[11px] font-semibold text-[var(--ob-text-faint)]">
+                    {t('שפות קוד פתוח', 'Open source languages')}
+                  </p>
                   {switcherResults.matchedLangs.map((l) => (
                     <button
                       key={l.id}
                       type="button"
                       onClick={() => navigate('l3-open-source')}
-                      className="w-full text-right px-3 py-2 rounded-lg hover:bg-[var(--ob-accent-soft)] flex items-center justify-between gap-3 cursor-pointer"
+                      className={`w-full px-3 py-2 rounded-lg hover:bg-[var(--ob-accent-soft)] flex items-center justify-between gap-3 cursor-pointer ${
+                        isEn ? 'text-left' : 'text-right'
+                      }`}
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         <Code2 className="w-3.5 h-3.5 text-[var(--ob-green)] shrink-0" />
@@ -812,16 +952,20 @@ export default function App() {
               {/* Glossary Terms */}
               {switcherResults.matchedTerms.length > 0 && (
                 <div>
-                  <p className="px-2.5 py-1 text-[11px] font-semibold text-[var(--ob-text-faint)]">מושגים במילון</p>
+                  <p className="px-2.5 py-1 text-[11px] font-semibold text-[var(--ob-text-faint)]">
+                    {t('מושגים במילון', 'Glossary terms')}
+                  </p>
                   {switcherResults.matchedTerms.map((g) => (
                     <button
                       key={g.id}
                       type="button"
                       onClick={() => navigate(g.chapterId)}
-                      className="w-full text-right px-3 py-2 rounded-lg hover:bg-[var(--ob-accent-soft)] flex items-center justify-between gap-3 cursor-pointer"
+                      className={`w-full px-3 py-2 rounded-lg hover:bg-[var(--ob-accent-soft)] flex items-center justify-between gap-3 cursor-pointer ${
+                        isEn ? 'text-left' : 'text-right'
+                      }`}
                     >
                       <span className="text-sm text-[var(--ob-text)] truncate">
-                        <span className="text-[var(--ob-accent)] font-medium ml-1.5">[[{g.term}]]</span>
+                        <span className="text-[var(--ob-accent)] font-medium me-1.5">[[{g.term}]]</span>
                         <span className="text-[var(--ob-text-muted)] text-xs">{g.definition}</span>
                       </span>
                     </button>
@@ -830,10 +974,11 @@ export default function App() {
               )}
 
               {switcherResults.matchedChapters.length === 0 &&
+                switcherResults.matchedFormats.length === 0 &&
                 switcherResults.matchedLangs.length === 0 &&
                 switcherResults.matchedTerms.length === 0 && (
                   <p className="py-8 text-center text-sm text-[var(--ob-text-faint)]">
-                    לא נמצאו תוצאות עבור ״{searchQuery}״.
+                    {t(`לא נמצאו תוצאות עבור ״${searchQuery}״.`, `No results found for "${searchQuery}".`)}
                   </p>
                 )}
             </div>

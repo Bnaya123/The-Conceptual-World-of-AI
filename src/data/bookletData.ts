@@ -108,7 +108,7 @@ export const CHAPTERS: ChapterMeta[] = [
   { id: 'l3-open-source', level: 'lvl3', pageNumber: '21ב', title: 'שפות תכנות וקוד פתוח (Open Source)', shortTitle: 'שפות קוד פתוח', subtitle: '14 שפות קוד פתוח, דוגמאות קוד חיות, רישיונות וכלים חופשיים', estimatedMinutes: 7 },
   { id: 'l3-python', level: 'lvl3', pageNumber: 22, title: 'יסודות Python דרך סקריפט אחד', shortTitle: 'יסודות Python', subtitle: 'מריץ עצים אינטראקטיבי והסבר שורה-אחר-שורה על הסקריפט', estimatedMinutes: 7 },
   { id: 'l3-capstone', level: 'lvl3', pageNumber: 23, title: 'תרגיל מסכם: מרעיון לאתר באוויר', shortTitle: 'תרגיל מסכם', subtitle: 'שבעה שלבים מעשיים (כשעתיים) מ־PRD ועד אתר ב־Vercel', estimatedMinutes: 6 },
-  { id: 'l3-file-types', level: 'lvl3', pageNumber: 24, title: 'סוגי קבצים: מה עובר בין התוכנות', shortTitle: 'סוגי קבצים', subtitle: '12 פורמטים נפוצים עם סינון לפי תחום ושלושה כללי זהב', estimatedMinutes: 4 },
+  { id: 'l3-file-types', level: 'lvl3', pageNumber: 24, title: 'פורמטים: מחשב, אינטרנט, תלת־ממד ו־GIS', shortTitle: 'פורמטים וסוגי קבצים', subtitle: 'מדריך מלא ל־30 פורמטי מסמכים, אינטרנט, מדיה, נתונים, GIS ותלת־ממד', estimatedMinutes: 6 },
 
   // Reference
   { id: 'ref-quiz', level: 'ref', pageNumber: 25, title: 'בדקו את עצמכם', shortTitle: 'בדיקה עצמית ומקורות', subtitle: '15 שאלות חזרה לכל הרמות עם מעקב שליטה ומקורות', estimatedMinutes: 10 },
@@ -404,6 +404,16 @@ export const GLOSSARY_ITEMS: GlossaryItem[] = [
   { id: 'g-dart', term: 'Dart', category: 'קוד פתוח ושפות', definition: 'שפה לפיתוח אפליקציות מובייל, דסקטופ ורשת עם Flutter', chapterId: 'l3-open-source', isLtrTerm: true },
   { id: 'g-pkg', term: 'Package Manager', category: 'קוד פתוח ושפות', definition: 'כלי שמוריד ומנהל ספריות קוד פתוח (כמו pip, npm, cargo)', chapterId: 'l3-open-source', isLtrTerm: true },
   { id: 'g-postgis', term: 'PostGIS', category: 'קוד פתוח ושפות', definition: 'הרחבת קוד פתוח ל־PostgreSQL לניהול נתונים מרחביים ומיפוי', chapterId: 'l3-open-source', isLtrTerm: true },
+  { id: 'g-pdf', term: 'PDF', category: 'אתר', definition: 'פורמט מסמך נייד ששומר בדיוק על עימוד ופונטים בכל מחשב', chapterId: 'l3-file-types', isLtrTerm: true },
+  { id: 'g-md', term: 'Markdown (MD)', category: 'אתר', definition: 'קובץ טקסט נקי לעריכה ב־Obsidian, GitHub וכלי AI', chapterId: 'l3-file-types', isLtrTerm: true },
+  { id: 'g-webp', term: 'WebP / AVIF', category: 'תמונה ווידאו', definition: 'פורמטי תמונה מודרניים ודחוסים במיוחד לטעינה מהירה ברשת', chapterId: 'l3-file-types', isLtrTerm: true },
+  { id: 'g-woff2', term: 'WOFF2', category: 'אתר', definition: 'פורמט גופנים (פונטים) דחוס ותקני לאתרי אינטרנט', chapterId: 'l3-file-types', isLtrTerm: true },
+  { id: 'g-yaml', term: 'YAML', category: 'קוד וגרסאות', definition: 'פורמט הגדרות נקי מבוסס הזחה (למשל ב־SKILL.md וב־Obsidian)', chapterId: 'l3-file-types', isLtrTerm: true },
+  { id: 'g-xml', term: 'XML', category: 'אתר', definition: 'פורמט נתונים ותיק מבוסס תגיות (RSS, מפות אתר, SVG)', chapterId: 'l3-file-types', isLtrTerm: true },
+  { id: 'g-wasm', term: 'WASM (WebAssembly)', category: 'אתר', definition: 'קוד בינארי מהיר במיוחד שרץ בתוך הדפדפן', chapterId: 'l3-file-types', isLtrTerm: true },
+  { id: 'g-mp4', term: 'MP4 / WebM', category: 'תמונה ווידאו', definition: 'פורמטי וידאו תקניים לאינטרנט ולהטמעת הדמיות', chapterId: 'l3-file-types', isLtrTerm: true },
+  { id: 'g-zip', term: 'ZIP / TAR.GZ', category: 'קוד וגרסאות', definition: 'ארכיון דחוס לאריזת כמה קבצים או שכבות GIS יחד', chapterId: 'l3-file-types', isLtrTerm: true },
+  { id: 'g-parquet', term: 'Parquet / GeoParquet', category: 'קוד וגרסאות', definition: 'פורמט טבלאי דחוס ומהיר בקוד פתוח לנתוני ענק ומיפוי', chapterId: 'l3-file-types', isLtrTerm: true },
 ];
 
 export const FILE_FORMATS = [

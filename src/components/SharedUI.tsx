@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Check, Copy, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { ChapterId, LevelId } from '../types/booklet';
 import { getLevelMeta } from '../data/bookletData';
+import { LEVEL_LABELS_EN } from '../data/translationsAndFormats';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export function useStoredState<T>(key: string, initialValue: T): [T, React.Dispatch<React.SetStateAction<T>>] {
   const [value, setValue] = useState<T>(() => {
@@ -30,8 +32,10 @@ interface CopyButtonProps {
   className?: string;
 }
 
-export const CopyButton: React.FC<CopyButtonProps> = ({ text, label = 'העתק', className = '' }) => {
+export const CopyButton: React.FC<CopyButtonProps> = ({ text, label, className = '' }) => {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
+  const resolvedLabel = label ?? t('העתק', 'Copy');
 
   const handleCopy = async () => {
     try {
@@ -53,17 +57,17 @@ export const CopyButton: React.FC<CopyButtonProps> = ({ text, label = 'העתק'
       type="button"
       onClick={handleCopy}
       className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#D8D4CA] bg-white text-[#1F2421] hover:bg-[#F2EFE8] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${className}`}
-      aria-label={label}
+      aria-label={resolvedLabel}
     >
       {copied ? (
         <>
           <Check className="w-3.5 h-3.5 text-[#2F5D46]" />
-          <span>הועתק</span>
+          <span>{t('הועתק', 'Copied')}</span>
         </>
       ) : (
         <>
           <Copy className="w-3.5 h-3.5 text-[#525B56]" />
-          <span>{label}</span>
+          <span>{resolvedLabel}</span>
         </>
       )}
     </button>
@@ -76,12 +80,13 @@ interface CodeBlockProps {
   copyLabel?: string;
 }
 
-export const CodeBlock: React.FC<CodeBlockProps> = ({ code, title, copyLabel = 'העתק פקודות' }) => {
+export const CodeBlock: React.FC<CodeBlockProps> = ({ code, title, copyLabel }) => {
+  const { t } = useLanguage();
   return (
     <div className="rounded-xl border border-[#DCD8CE] bg-[#F2F0EA] overflow-hidden">
       <div className="flex items-center justify-between gap-4 px-4 py-2.5 border-b border-[#E3E0D8] bg-[#EBE8E0]">
-        <span className="text-xs font-medium text-[#4A524D] truncate">{title || 'קוד / פקודות'}</span>
-        <CopyButton text={code} label={copyLabel} />
+        <span className="text-xs font-medium text-[#4A524D] truncate">{title || t('קוד / פקודות', 'Code / Commands')}</span>
+        <CopyButton text={code} label={copyLabel ?? t('העתק פקודות', 'Copy')} />
       </div>
       <pre
         dir="ltr"
@@ -135,18 +140,21 @@ export const ChapterHeader: React.FC<ChapterHeaderProps> = ({
   isCompleted,
   onToggleComplete,
 }) => {
+  const { isEn, t } = useLanguage();
   const levelMeta = getLevelMeta(level);
   const accentText = levelMeta?.textAccentClass ?? 'text-[var(--ob-accent)]';
+  const levelTitle =
+    level !== 'overview' && isEn ? LEVEL_LABELS_EN[level].title : levelMeta?.title ?? t('מדריך', 'Guide');
 
   return (
     <header className="pb-6 mb-8 border-b border-[var(--ob-border)]">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
         <div className="flex items-center gap-2 text-xs font-medium text-[var(--ob-text-faint)]">
-          <span className={accentText}>{levelMeta?.title ?? 'מדריך'}</span>
+          <span className={accentText}>{levelTitle}</span>
           <span aria-hidden="true">·</span>
-          <span className="tabular-nums">עמוד {pageNumber}</span>
+          <span className="tabular-nums">{t(`עמוד ${pageNumber}`, `Page ${pageNumber}`)}</span>
           <span aria-hidden="true">·</span>
-          <span className="tabular-nums">כ־{estimatedMinutes} דק׳ קריאה ותרגול</span>
+          <span className="tabular-nums">{t(`כ־${estimatedMinutes} דק׳ קריאה ותרגול`, `~${estimatedMinutes} min`)}</span>
         </div>
 
         <button
@@ -159,7 +167,7 @@ export const ChapterHeader: React.FC<ChapterHeaderProps> = ({
           }`}
         >
           <CheckCircle2 className={`w-3.5 h-3.5 ${isCompleted ? 'text-[var(--ob-green)]' : 'opacity-60'}`} />
-          <span>{isCompleted ? 'סומן כנלמד' : 'סמן כנלמד'}</span>
+          <span>{isCompleted ? t('סומן כנלמד', 'Completed') : t('סמן כנלמד', 'Mark complete')}</span>
         </button>
       </div>
 
@@ -188,19 +196,23 @@ export const ChapterFooter: React.FC<ChapterFooterProps> = ({
   onNavigate,
   accentLevel,
 }) => {
+  const { isEn, t } = useLanguage();
   const levelMeta = getLevelMeta(accentLevel);
-  const nextBtnClass = levelMeta?.buttonClass ?? 'bg-[#2F5D46] hover:bg-[#254A37] text-white';
+  const nextBtnClass = levelMeta?.buttonClass ?? 'bg-[var(--ob-accent)] hover:bg-[var(--ob-accent-hover)] text-white';
+
+  const PrevIcon = isEn ? ArrowLeft : ArrowRight;
+  const NextIcon = isEn ? ArrowRight : ArrowLeft;
 
   return (
-    <footer className="mt-12 pt-6 border-t border-[#E3E0D8] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+    <footer className="mt-12 pt-6 border-t border-[var(--ob-border)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
       <div className="flex items-center gap-3">
         {prevChapter ? (
           <button
             type="button"
             onClick={() => onNavigate(prevChapter.id)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#DCD8CE] bg-white text-sm font-medium text-[#1F2421] hover:bg-[#F2EFE8] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--ob-border)] bg-[var(--ob-surface)] text-sm font-medium text-[var(--ob-text)] hover:bg-[var(--ob-hover)] transition-colors cursor-pointer"
           >
-            <ArrowRight className="w-4 h-4 shrink-0" />
+            <PrevIcon className="w-4 h-4 shrink-0" />
             <span className="truncate max-w-[180px]">{prevChapter.title}</span>
           </button>
         ) : (
@@ -213,10 +225,10 @@ export const ChapterFooter: React.FC<ChapterFooterProps> = ({
           <button
             type="button"
             onClick={onToggleComplete}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#CBD8CE] bg-[#EDF3F0] text-sm font-medium text-[#224735] hover:bg-[#E1ECE5] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--ob-green-border)] bg-[var(--ob-green-soft)] text-sm font-medium text-[var(--ob-green)] hover:opacity-90 transition-opacity cursor-pointer"
           >
             <Check className="w-4 h-4" />
-            <span>סיימתי פרק זה</span>
+            <span>{t('סיימתי פרק זה', 'Mark done')}</span>
           </button>
         )}
 
@@ -226,8 +238,10 @@ export const ChapterFooter: React.FC<ChapterFooterProps> = ({
             onClick={() => onNavigate(nextChapter.id)}
             className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${nextBtnClass}`}
           >
-            <span className="truncate max-w-[200px]">לפרק הבא: {nextChapter.title}</span>
-            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span className="truncate max-w-[210px]">
+              {t(`לפרק הבא: ${nextChapter.title}`, `Next: ${nextChapter.title}`)}
+            </span>
+            <NextIcon className="w-4 h-4 shrink-0" />
           </button>
         )}
       </div>

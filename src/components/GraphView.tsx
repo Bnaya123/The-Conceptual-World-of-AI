@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, CheckCircle2, RotateCcw, Search, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, Search, ZoomIn, ZoomOut } from 'lucide-react';
 import { CHAPTERS } from '../data/bookletData';
+import { CHAPTER_TEXT_EN, LEVEL_LABELS_EN } from '../data/translationsAndFormats';
+import { useLanguage } from '../i18n/LanguageContext';
 import { ChapterId, LevelId } from '../types/booklet';
 
 interface GraphViewProps {
@@ -117,6 +119,7 @@ function buildInitialNodes(): GraphNode[] {
 }
 
 export const GraphView: React.FC<GraphViewProps> = ({ completedChapters, onNavigate }) => {
+  const { isEn, t } = useLanguage();
   const [nodes, setNodes] = useState<GraphNode[]>(() => buildInitialNodes());
   const [hoveredId, setHoveredId] = useState<ChapterId | null>(null);
   const [selectedId, setSelectedId] = useState<ChapterId | null>('l3-open-source');
@@ -351,27 +354,50 @@ export const GraphView: React.FC<GraphViewProps> = ({ completedChapters, onNavig
     setSearch('');
   };
 
+  const getLevelLabel = (lvl: Exclude<LevelId, 'overview'>) =>
+    isEn ? LEVEL_LABELS_EN[lvl].shortTitle : LEVEL_COLORS[lvl].label;
+
+  const getNodeLabel = (node: GraphNode) =>
+    isEn ? CHAPTER_TEXT_EN[node.id].shortTitleEn : node.label;
+
+  const getNodeTitle = (node: GraphNode) =>
+    isEn ? CHAPTER_TEXT_EN[node.id].titleEn : node.title;
+
+  const getNodeSubtitle = (node: GraphNode) =>
+    isEn ? CHAPTER_TEXT_EN[node.id].subtitleEn : node.subtitle;
+
+  const OpenArrow = isEn ? ArrowRight : ArrowLeft;
+
   return (
     <div className="space-y-4">
       {/* Header & Controls */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--ob-border)] pb-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--ob-text)]">
-            מפת קשרים אינטראקטיבית (Graph View)
+            {t('מפת קשרים אינטראקטיבית (Graph View)', 'Interactive Graph View')}
           </h1>
           <p className="text-sm text-[var(--ob-text-muted)] mt-1">
-            גררו צמתים, התקרבו עם הגלגלת, ריחוף מדגיש קשרים, לחיצה כפולה פותחת את הפתק.
+            {t(
+              'גררו צמתים, התקרבו עם הגלגלת, ריחוף מדגיש קשרים, לחיצה כפולה פותחת את הפתק.',
+              'Drag nodes, scroll to zoom, hover to highlight connections, double-click to open a note.'
+            )}
           </p>
         </div>
 
         <div className="relative w-full sm:w-56">
-          <Search className="w-3.5 h-3.5 text-[var(--ob-text-faint)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search
+            className={`w-3.5 h-3.5 text-[var(--ob-text-faint)] absolute top-1/2 -translate-y-1/2 pointer-events-none ${
+              isEn ? 'left-3' : 'right-3'
+            }`}
+          />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="סנן צמתים במפה..."
-            className="w-full rounded-lg border border-[var(--ob-border)] bg-[var(--ob-surface-alt)] pr-8 pl-3 py-1.5 text-xs text-[var(--ob-text)] placeholder:text-[var(--ob-text-faint)] focus:border-[var(--ob-accent)]"
+            placeholder={t('סנן צמתים במפה...', 'Filter graph nodes...')}
+            className={`w-full rounded-lg border border-[var(--ob-border)] bg-[var(--ob-surface-alt)] py-1.5 text-xs text-[var(--ob-text)] placeholder:text-[var(--ob-text-faint)] focus:border-[var(--ob-accent)] ${
+              isEn ? 'pl-8 pr-3' : 'pr-8 pl-3'
+            }`}
           />
         </div>
       </div>
@@ -396,7 +422,7 @@ export const GraphView: React.FC<GraphViewProps> = ({ completedChapters, onNavig
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: LEVEL_COLORS[lvl].fill }}
                 />
-                <span>{LEVEL_COLORS[lvl].label}</span>
+                <span>{getLevelLabel(lvl)}</span>
               </button>
             );
           })}
@@ -412,7 +438,7 @@ export const GraphView: React.FC<GraphViewProps> = ({ completedChapters, onNavig
                 : 'border-[var(--ob-border)] text-[var(--ob-text-faint)]'
             }`}
           >
-            רצף פרקים
+            {t('רצף פרקים', 'Sequence links')}
           </button>
           <button
             type="button"
@@ -423,14 +449,17 @@ export const GraphView: React.FC<GraphViewProps> = ({ completedChapters, onNavig
                 : 'border-[var(--ob-border)] text-[var(--ob-text-faint)]'
             }`}
           >
-            קשרי מושגים
+            {t('קשרי מושגים', 'Concept links')}
           </button>
         </div>
       </div>
 
       {/* Main Graph Stage + Node Inspector */}
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_270px] gap-4 items-stretch">
-        <div className="relative rounded-lg border border-[var(--ob-border)] bg-[var(--ob-code-bg)] overflow-hidden min-h-[460px] lg:min-h-[560px]">
+        <div
+          dir="ltr"
+          className="relative rounded-lg border border-[var(--ob-border)] bg-[var(--ob-code-bg)] overflow-hidden min-h-[460px] lg:min-h-[560px]"
+        >
           <svg
             ref={svgRef}
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -479,10 +508,14 @@ export const GraphView: React.FC<GraphViewProps> = ({ completedChapters, onNavig
                 const isSelected = selectedId === node.id;
                 const isHovered = hoveredId === node.id;
                 const isConnected = !focusId || connectedSet.has(node.id);
+                const displayLabel = getNodeLabel(node);
+                const displayTitle = getNodeTitle(node);
                 const matchesSearch =
                   !q ||
                   node.label.toLowerCase().includes(q) ||
-                  node.title.toLowerCase().includes(q);
+                  node.title.toLowerCase().includes(q) ||
+                  displayLabel.toLowerCase().includes(q) ||
+                  displayTitle.toLowerCase().includes(q);
                 const dimmed = (!isConnected && !matchesSearch) || (q && !matchesSearch);
                 const isDone = !!completedChapters[node.id];
                 const color = LEVEL_COLORS[node.level].fill;
@@ -514,16 +547,16 @@ export const GraphView: React.FC<GraphViewProps> = ({ completedChapters, onNavig
                       strokeWidth={isDone ? 2.2 : 1.5}
                     />
 
-                    {/* Crisp Hebrew label */}
+                    {/* Crisp bilingual label */}
                     <text
                       y={node.radius + 16}
                       textAnchor="middle"
                       fontSize={isSelected || isHovered ? 13 : 11.5}
                       fontWeight={isSelected || isHovered ? 700 : 400}
                       fill={isSelected || isHovered ? 'var(--ob-text)' : 'var(--ob-text-muted)'}
-                      style={{ pointerEvents: 'none' }}
+                      style={{ pointerEvents: 'none', direction: isEn ? 'ltr' : 'rtl' }}
                     >
-                      {node.label}
+                      {displayLabel}
                     </text>
                   </g>
                 );
@@ -537,7 +570,7 @@ export const GraphView: React.FC<GraphViewProps> = ({ completedChapters, onNavig
               type="button"
               onClick={() => setView((v) => ({ ...v, scale: Math.min(2.2, v.scale + 0.2) }))}
               className="p-1.5 rounded hover:bg-[var(--ob-hover)] text-[var(--ob-text)] cursor-pointer"
-              aria-label="התקרב"
+              aria-label={t('התקרב', 'Zoom in')}
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
@@ -548,16 +581,16 @@ export const GraphView: React.FC<GraphViewProps> = ({ completedChapters, onNavig
               type="button"
               onClick={() => setView((v) => ({ ...v, scale: Math.max(0.55, v.scale - 0.2) }))}
               className="p-1.5 rounded hover:bg-[var(--ob-hover)] text-[var(--ob-text)] cursor-pointer"
-              aria-label="התרחק"
+              aria-label={t('התרחק', 'Zoom out')}
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={resetGraph}
-              className="p-1.5 rounded hover:bg-[var(--ob-hover)] text-[var(--ob-text-muted)] hover:text-[var(--ob-text)] cursor-pointer border-r border-[var(--ob-border)] mr-0.5 pr-2"
-              aria-label="אפס מפה"
-              title="אפס מיקום וזום"
+              className="p-1.5 rounded hover:bg-[var(--ob-hover)] text-[var(--ob-text-muted)] hover:text-[var(--ob-text)] cursor-pointer border-l border-[var(--ob-border)] ml-0.5 pl-2"
+              aria-label={t('אפס מפה', 'Reset graph')}
+              title={t('אפס מיקום וזום', 'Reset position and zoom')}
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -575,25 +608,34 @@ export const GraphView: React.FC<GraphViewProps> = ({ completedChapters, onNavig
                       className="w-2 h-2 rounded-full"
                       style={{ backgroundColor: LEVEL_COLORS[selectedNode.level].fill }}
                     />
-                    <span>{LEVEL_COLORS[selectedNode.level].label}</span>
+                    <span>{getLevelLabel(selectedNode.level)}</span>
                   </span>
-                  <span className="font-mono tabular-nums">עמ׳ {selectedNode.pageNumber}</span>
+                  <span className="font-mono tabular-nums">
+                    {t(`עמ׳ ${selectedNode.pageNumber}`, `p. ${selectedNode.pageNumber}`)}
+                  </span>
                 </div>
 
-                <h2 className="text-xl font-bold text-[var(--ob-text)] leading-snug">{selectedNode.title}</h2>
-                <p className="text-sm text-[var(--ob-text-muted)] leading-relaxed">{selectedNode.subtitle}</p>
+                <h2 className="text-xl font-bold text-[var(--ob-text)] leading-snug">
+                  {getNodeTitle(selectedNode)}
+                </h2>
+                <p className="text-sm text-[var(--ob-text-muted)] leading-relaxed">
+                  {getNodeSubtitle(selectedNode)}
+                </p>
 
                 {completedChapters[selectedNode.id] && (
                   <p className="inline-flex items-center gap-1.5 text-xs text-[var(--ob-green)]">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>פרק זה סומן כנלמד</span>
+                    <span>{t('פרק זה סומן כנלמד', 'Marked as completed')}</span>
                   </p>
                 )}
 
                 {selectedNeighbors.length > 0 && (
                   <div className="pt-3 border-t border-[var(--ob-border)] space-y-2">
                     <p className="text-xs font-semibold text-[var(--ob-text-faint)]">
-                      פתקים מקושרים ({selectedNeighbors.length})
+                      {t(
+                        `פתקים מקושרים (${selectedNeighbors.length})`,
+                        `Connected notes (${selectedNeighbors.length})`
+                      )}
                     </p>
                     <div className="flex flex-col gap-1 max-h-48 overflow-y-auto">
                       {selectedNeighbors.map((nb) => (
@@ -601,9 +643,11 @@ export const GraphView: React.FC<GraphViewProps> = ({ completedChapters, onNavig
                           key={nb.id}
                           type="button"
                           onClick={() => setSelectedId(nb.id)}
-                          className="text-right text-xs py-1 px-2 rounded hover:bg-[var(--ob-hover)] text-[var(--ob-accent)] cursor-pointer truncate"
+                          className={`text-xs py-1 px-2 rounded hover:bg-[var(--ob-hover)] text-[var(--ob-accent)] cursor-pointer truncate ${
+                            isEn ? 'text-left' : 'text-right'
+                          }`}
                         >
-                          [[{nb.label}]]
+                          [[{getNodeLabel(nb)}]]
                         </button>
                       ))}
                     </div>
@@ -616,12 +660,17 @@ export const GraphView: React.FC<GraphViewProps> = ({ completedChapters, onNavig
                 onClick={() => onNavigate(selectedNode.id)}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--ob-accent)] hover:bg-[var(--ob-accent-hover)] text-white text-sm font-medium transition-colors cursor-pointer"
               >
-                <span>פתח פתק</span>
-                <ArrowLeft className="w-4 h-4" />
+                <span>{t('פתח פתק', 'Open note')}</span>
+                <OpenArrow className="w-4 h-4" />
               </button>
             </>
           ) : (
-            <p className="text-sm text-[var(--ob-text-muted)]">לחצו על צומת במפה כדי לראות פרטים וקישורים.</p>
+            <p className="text-sm text-[var(--ob-text-muted)]">
+              {t(
+                'לחצו על צומת במפה כדי לראות פרטים וקישורים.',
+                'Click any node on the map to inspect details and connections.'
+              )}
+            </p>
           )}
         </aside>
       </div>

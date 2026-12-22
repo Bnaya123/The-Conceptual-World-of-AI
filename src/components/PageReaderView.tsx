@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Printer, Minus, Plus, CheckCircle2 } from 'lucide-react';
 import { CHAPTERS, LEVELS, getLevelMeta } from '../data/bookletData';
+import { CHAPTER_TEXT_EN, LEVEL_LABELS_EN } from '../data/translationsAndFormats';
 import { ChapterId, LevelId } from '../types/booklet';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useStoredState } from './SharedUI';
 
 interface PageReaderViewProps {
@@ -19,6 +21,7 @@ export const PageReaderView: React.FC<PageReaderViewProps> = ({
   onOpenNote,
   renderLesson,
 }) => {
+  const { isEn, t } = useLanguage();
   const [scope, setScope] = useState<ReaderScope>('lvl1');
   const [fontScale, setFontScale] = useStoredState<number>('ai_reader_font_scale_v1', 100);
 
@@ -28,11 +31,11 @@ export const PageReaderView: React.FC<PageReaderViewProps> = ({
   }, [scope]);
 
   const scopeOptions: Array<{ id: ReaderScope; label: string }> = [
-    { id: 'lvl1', label: 'רמה 1' },
-    { id: 'lvl2', label: 'רמה 2' },
-    { id: 'lvl3', label: 'רמה 3' },
-    { id: 'ref', label: 'בדיקה ומילון' },
-    { id: 'all', label: `הכול (${CHAPTERS.length})` },
+    { id: 'lvl1', label: t('רמה 1', 'Level 1') },
+    { id: 'lvl2', label: t('רמה 2', 'Level 2') },
+    { id: 'lvl3', label: t('רמה 3', 'Level 3') },
+    { id: 'ref', label: t('בדיקה ומילון', 'Quiz & Glossary') },
+    { id: 'all', label: t(`הכול (${CHAPTERS.length})`, `All (${CHAPTERS.length})`) },
   ];
 
   const scrollToSection = (id: ChapterId) => {
@@ -69,9 +72,8 @@ export const PageReaderView: React.FC<PageReaderViewProps> = ({
             <button
               type="button"
               onClick={() => setFontScale((s) => Math.max(85, s - 10))}
-              className="px-2 py-1.5 text-[var(--ob-text-muted)] hover:text-[var(--ob-text)] hover:bg-[var(--ob-hover)] cursor-pointer rounded-r-md"
-              aria-label="הקטן כתב"
-              title="הקטן כתב"
+              className="px-2 py-1.5 text-[var(--ob-text-muted)] hover:text-[var(--ob-text)] hover:bg-[var(--ob-hover)] cursor-pointer"
+              aria-label={t('הקטן כתב', 'Decrease text size')}
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
@@ -81,9 +83,8 @@ export const PageReaderView: React.FC<PageReaderViewProps> = ({
             <button
               type="button"
               onClick={() => setFontScale((s) => Math.min(130, s + 10))}
-              className="px-2 py-1.5 text-[var(--ob-text-muted)] hover:text-[var(--ob-text)] hover:bg-[var(--ob-hover)] cursor-pointer rounded-l-md"
-              aria-label="הגדל כתב"
-              title="הגדל כתב"
+              className="px-2 py-1.5 text-[var(--ob-text-muted)] hover:text-[var(--ob-text)] hover:bg-[var(--ob-hover)] cursor-pointer"
+              aria-label={t('הגדל כתב', 'Increase text size')}
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -95,7 +96,7 @@ export const PageReaderView: React.FC<PageReaderViewProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--ob-border)] bg-[var(--ob-surface-alt)] hover:bg-[var(--ob-hover)] text-xs font-medium text-[var(--ob-text)] cursor-pointer whitespace-nowrap"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>הדפס / PDF</span>
+            <span>{t('הדפס / PDF', 'Print / PDF')}</span>
           </button>
         </div>
       </div>
@@ -108,19 +109,27 @@ export const PageReaderView: React.FC<PageReaderViewProps> = ({
         {/* Document Header */}
         <header className="pb-6 mb-8 border-b border-[var(--ob-border-strong)]">
           <p className="text-xs font-medium text-[var(--ob-text-faint)] mb-2 tabular-nums">
-            תצוגת דף רציפה · {scope === 'all' ? 'כל החוברת' : LEVELS.find((l) => l.id === scope)?.title} ·{' '}
-            {visibleChapters.length} פרקים
+            {t('תצוגת דף רציפה', 'Continuous Page View')} ·{' '}
+            {scope === 'all'
+              ? t('כל החוברת', 'Full Booklet')
+              : isEn
+              ? LEVEL_LABELS_EN[scope].title
+              : LEVELS.find((l) => l.id === scope)?.title}{' '}
+            · {visibleChapters.length} {t('פרקים', 'chapters')}
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-[var(--ob-text)] leading-tight">
-            עולם המושגים של AI
+            {t('עולם המושגים של AI', 'AI Concepts Vault')}
           </h1>
           <p className="text-sm text-[var(--ob-text-muted)] mt-2 leading-relaxed">
-            קריאה רציפה ונוחה של כל החומר, התיאוריה והדוגמאות ברצף אחד. ניתן לקפוץ לכל עמוד דרך תוכן הדף למטה.
+            {t(
+              'קריאה רציפה ונוחה של כל החומר, התיאוריה והדוגמאות ברצף אחד. ניתן לקפוץ לכל עמוד דרך תוכן הדף למטה.',
+              'Read all study material, theory, and interactive guides continuously like a booklet. Jump directly to any section below.'
+            )}
           </p>
 
           {/* Compact Inline Jump Index */}
           <nav
-            aria-label="תוכן עניינים לדף זה"
+            aria-label={t('תוכן עניינים לדף זה', 'On this page')}
             className="print:hidden mt-5 pt-4 border-t border-[var(--ob-border)] flex flex-wrap gap-x-4 gap-y-2 text-xs"
           >
             {visibleChapters.map((c) => (
@@ -130,8 +139,8 @@ export const PageReaderView: React.FC<PageReaderViewProps> = ({
                 onClick={() => scrollToSection(c.id)}
                 className="text-[var(--ob-accent)] hover:underline cursor-pointer tabular-nums"
               >
-                <span className="font-mono text-[var(--ob-text-faint)] ml-1">{c.pageNumber}.</span>
-                {c.shortTitle}
+                <span className={`font-mono text-[var(--ob-text-faint)] ${isEn ? 'mr-1' : 'ml-1'}`}>{c.pageNumber}.</span>
+                {isEn ? CHAPTER_TEXT_EN[c.id].shortTitleEn : c.shortTitle}
               </button>
             ))}
           </nav>
@@ -153,14 +162,18 @@ export const PageReaderView: React.FC<PageReaderViewProps> = ({
                 <div className="mb-6 pb-4 border-b border-[var(--ob-border)] flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 text-xs text-[var(--ob-text-faint)] mb-1 tabular-nums">
-                      <span className="font-medium text-[var(--ob-accent)]">{lvl?.title}</span>
+                      <span className="font-medium text-[var(--ob-accent)]">
+                        {chap.level !== 'overview' && isEn ? LEVEL_LABELS_EN[chap.level].title : lvl?.title}
+                      </span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono">עמוד {chap.pageNumber}</span>
+                      <span className="font-mono">{t(`עמוד ${chap.pageNumber}`, `Page ${chap.pageNumber}`)}</span>
                     </div>
                     <h2 className="font-display text-2xl sm:text-[1.75rem] font-bold text-[var(--ob-text)] leading-snug">
-                      {chap.title}
+                      {isEn ? CHAPTER_TEXT_EN[chap.id].titleEn : chap.title}
                     </h2>
-                    <p className="text-sm text-[var(--ob-text-muted)] mt-1">{chap.subtitle}</p>
+                    <p className="text-sm text-[var(--ob-text-muted)] mt-1">
+                      {isEn ? CHAPTER_TEXT_EN[chap.id].subtitleEn : chap.subtitle}
+                    </p>
                   </div>
 
                   <div className="print:hidden flex items-center gap-1.5 shrink-0">
@@ -174,16 +187,15 @@ export const PageReaderView: React.FC<PageReaderViewProps> = ({
                       }`}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{isDone ? 'נלמד' : 'סמן'}</span>
+                      <span>{isDone ? t('נלמד', 'Done') : t('סמן', 'Mark')}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => onOpenNote(chap.id)}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[var(--ob-border)] text-xs text-[var(--ob-text-muted)] hover:text-[var(--ob-text)] hover:bg-[var(--ob-hover)] cursor-pointer"
-                      title="פתח פרק זה בנפרד"
                     >
-                      <span>כפתק</span>
+                      <span>{t('כפתק', 'Open note')}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
                   </div>

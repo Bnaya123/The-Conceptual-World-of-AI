@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Eye, EyeOff, RotateCcw, Search, ArrowLeft, BookOpen } from 'lucide-react';
+import { Check, Eye, EyeOff, RotateCcw, Search, ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
 import { GLOSSARY_ITEMS, QUIZ_ITEMS, SOURCES_LIST, getChapterMeta } from '../../data/bookletData';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { ChapterId, GlossaryItem } from '../../types/booklet';
 
 /* ── Page 25: בדקו את עצמכם ומקורות ── */
@@ -234,9 +235,23 @@ const GLOSSARY_CATEGORIES: Array<'הכל' | GlossaryItem['category']> = [
   'סביבות AI',
 ];
 
+const GLOSSARY_CAT_EN: Record<'הכל' | GlossaryItem['category'], string> = {
+  'הכל': 'All',
+  'מודלים': 'Models',
+  'תמונה ווידאו': 'Image & Video',
+  'סוכנים וחיבורים': 'Agents & MCP',
+  'תלת־ממד': '3D & CAD',
+  'אתר': 'Web',
+  'קוד וגרסאות': 'Code & Git',
+  'קוד פתוח ושפות': 'Open Source & Languages',
+  'סביבות AI': 'AI Environments',
+};
+
 export const ReferenceGlossaryView: React.FC<{ onNavigate: (id: ChapterId) => void }> = ({ onNavigate }) => {
+  const { isEn, t } = useLanguage();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'הכל' | GlossaryItem['category']>('הכל');
+  const JumpIcon = isEn ? ArrowRight : ArrowLeft;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -247,7 +262,8 @@ export const ReferenceGlossaryView: React.FC<{ onNavigate: (id: ChapterId) => vo
       return (
         item.term.toLowerCase().includes(q) ||
         item.definition.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q)
+        item.category.toLowerCase().includes(q) ||
+        GLOSSARY_CAT_EN[item.category].toLowerCase().includes(q)
       );
     });
   }, [query, category]);
@@ -263,17 +279,26 @@ export const ReferenceGlossaryView: React.FC<{ onNavigate: (id: ChapterId) => vo
   }, [filtered]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" dir={isEn ? 'ltr' : 'rtl'}>
       {/* Search + Filters */}
       <div className="rounded-2xl border border-[#DCD8CE] bg-white p-4 sm:p-5 space-y-4">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#6B736E] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search
+            className={`w-4 h-4 text-[#6B736E] absolute top-1/2 -translate-y-1/2 pointer-events-none ${
+              isEn ? 'left-3.5' : 'right-3.5'
+            }`}
+          />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="חפשו מושג בעברית או באנגלית (למשל: MCP, טוקן, Commit, דיפוזיה)..."
-            className="w-full rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] pr-10 pl-4 py-2.5 text-sm text-[#1F2421] placeholder:text-[#7B827E] focus:bg-white focus:border-[#2F5D46]"
+            placeholder={t(
+              'חפשו מושג בעברית או באנגלית (למשל: MCP, טוקן, Commit, WebP)...',
+              'Search terms in Hebrew or English (e.g., MCP, PDF, WebP, Commit)...'
+            )}
+            className={`w-full rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] py-2.5 text-sm text-[#1F2421] placeholder:text-[#7B827E] focus:bg-white focus:border-[#2F5D46] ${
+              isEn ? 'pl-10 pr-4' : 'pr-10 pl-4'
+            }`}
           />
         </div>
 
@@ -289,7 +314,7 @@ export const ReferenceGlossaryView: React.FC<{ onNavigate: (id: ChapterId) => vo
                   : 'bg-[#F7F6F2] border-[#DCD8CE] text-[#4A524D] hover:bg-[#ECE9E1]'
               }`}
             >
-              {c}
+              {isEn ? GLOSSARY_CAT_EN[c] : c}
             </button>
           ))}
         </div>
@@ -297,20 +322,28 @@ export const ReferenceGlossaryView: React.FC<{ onNavigate: (id: ChapterId) => vo
 
       {/* Results count */}
       <p className="text-xs text-[#6B736E] tabular-nums">
-        מציג {filtered.length} מושגים מתוך {GLOSSARY_ITEMS.length}
+        {t(
+          `מציג ${filtered.length} מושגים מתוך ${GLOSSARY_ITEMS.length}`,
+          `Showing ${filtered.length} of ${GLOSSARY_ITEMS.length} terms`
+        )}
       </p>
 
       {/* Grouped Term Lists */}
       {grouped.length === 0 ? (
         <div className="rounded-2xl border border-[#DCD8CE] bg-white p-10 text-center text-sm text-[#525B56]">
-          לא נמצאו מושגים התואמים לחיפוש ״{query}״.
+          {t(
+            `לא נמצאו מושגים התואמים לחיפוש ״${query}״.`,
+            `No glossary terms match "${query}".`
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
           {grouped.map(([catName, items]) => (
             <div key={catName} className="rounded-2xl border border-[#DCD8CE] bg-white overflow-hidden">
               <div className="px-5 py-3 bg-[#F7F6F2] border-b border-[#E3E0D8] flex items-center justify-between">
-                <h2 className="text-sm font-bold text-[#1F2421]">{catName}</h2>
+                <h2 className="text-sm font-bold text-[#1F2421]">
+                  {isEn ? GLOSSARY_CAT_EN[catName] : catName}
+                </h2>
                 <span className="text-xs text-[#6B736E] tabular-nums">{items.length}</span>
               </div>
               <div className="divide-y divide-[#ECE9E1]">
@@ -318,7 +351,7 @@ export const ReferenceGlossaryView: React.FC<{ onNavigate: (id: ChapterId) => vo
                   const chap = getChapterMeta(item.chapterId);
                   return (
                     <div key={item.id} className="px-5 py-3 flex items-center justify-between gap-4 hover:bg-[#FAF9F6] transition-colors">
-                      <div className="min-w-0">
+                      <div className="min-w-0" dir={isEn && !item.isLtrTerm ? 'rtl' : item.isLtrTerm ? 'ltr' : 'rtl'}>
                         <span
                           dir={item.isLtrTerm ? 'ltr' : 'rtl'}
                           className={`font-bold text-sm text-[#1F2421] inline-block ${item.isLtrTerm ? 'font-mono' : ''}`}
@@ -326,17 +359,19 @@ export const ReferenceGlossaryView: React.FC<{ onNavigate: (id: ChapterId) => vo
                           {item.term}
                         </span>
                         <span className="text-[#8B928E] mx-2">—</span>
-                        <span className="text-sm text-[#4A524D]">{item.definition}</span>
+                        <span className="text-sm text-[#4A524D]" dir="rtl">
+                          {item.definition}
+                        </span>
                       </div>
                       {chap && (
                         <button
                           type="button"
                           onClick={() => onNavigate(chap.id)}
-                          title={`עבור לפרק: ${chap.shortTitle}`}
+                          title={t(`עבור לפרק: ${chap.shortTitle}`, `Open chapter: ${chap.shortTitle}`)}
                           className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-[#2F5D46] hover:underline cursor-pointer"
                         >
-                          <span>עמ׳ {chap.pageNumber}</span>
-                          <ArrowLeft className="w-3 h-3" />
+                          <span>{t(`עמ׳ ${chap.pageNumber}`, `p. ${chap.pageNumber}`)}</span>
+                          <JumpIcon className="w-3 h-3" />
                         </button>
                       )}
                     </div>
