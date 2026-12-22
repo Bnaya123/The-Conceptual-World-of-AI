@@ -1,0 +1,6 @@
+{
+  "name": "עולם המושגים של AI",
+  "description": "מדריך אינטראקטיבי בעברית ללימוד מושגי בינה מלאכותית בשלוש רמות, עם הדמיות חיות, תרגילים מעשיים, בדיקה עצמית ודף עזר מלא.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

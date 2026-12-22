@@ -1,0 +1,328 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Miriam Libre", "Miriam", system-ui, -apple-system, sans-serif;
+  --font-display: "Miriam Libre", "Miriam", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Sharpened Obsidian-grade semantic palette (Light & Dark) */
+:root {
+  --ob-canvas: #FFFFFF;
+  --ob-sidebar: #F4F4F6;
+  --ob-surface: #FFFFFF;
+  --ob-surface-alt: #F6F6F8;
+  --ob-hover: #EAEAEF;
+  --ob-border: #DCDCE2;
+  --ob-border-strong: #C4C4CE;
+  --ob-text: #141417;
+  --ob-text-muted: #52525C;
+  --ob-text-faint: #787884;
+  --ob-accent: #684FE0;
+  --ob-accent-hover: #563FC8;
+  --ob-accent-soft: #F0ECFD;
+  --ob-accent-border: #CAC0F2;
+  --ob-green: #226B48;
+  --ob-green-soft: #ECF5F0;
+  --ob-green-border: #B6D4C4;
+  --ob-amber: #A64F17;
+  --ob-amber-soft: #FCF1E8;
+  --ob-amber-border: #E8C7AF;
+  --ob-blue: #225480;
+  --ob-blue-soft: #EDF3F9;
+  --ob-blue-border: #BDD2E6;
+  --ob-code-bg: #F3F3F6;
+}
+
+.dark {
+  --ob-canvas: #1B1B1E;
+  --ob-sidebar: #131316;
+  --ob-surface: #222226;
+  --ob-surface-alt: #27272B;
+  --ob-hover: #303036;
+  --ob-border: #313138;
+  --ob-border-strong: #44444E;
+  --ob-text: #EAEBF0;
+  --ob-text-muted: #A2A5B0;
+  --ob-text-faint: #767A86;
+  --ob-accent: #A594FF;
+  --ob-accent-hover: #BCADFF;
+  --ob-accent-soft: rgba(139, 120, 246, 0.16);
+  --ob-accent-border: rgba(165, 148, 255, 0.42);
+  --ob-green: #5EC28E;
+  --ob-green-soft: rgba(74, 178, 124, 0.13);
+  --ob-green-border: rgba(94, 194, 142, 0.36);
+  --ob-amber: #EA9E67;
+  --ob-amber-soft: rgba(226, 138, 72, 0.13);
+  --ob-amber-border: rgba(234, 158, 103, 0.36);
+  --ob-blue: #76B0E5;
+  --ob-blue-soft: rgba(100, 160, 218, 0.13);
+  --ob-blue-border: rgba(118, 176, 229, 0.36);
+  --ob-code-bg: #141417;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--ob-canvas);
+    color: var(--ob-text);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--ob-canvas);
+    color: var(--ob-text);
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  code, pre, kbd {
+    font-family: var(--font-mono);
+  }
+
+  button, a, input, textarea, select {
+    outline-offset: 2px;
+  }
+
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid var(--ob-accent);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sharper micro-corners across cards for a crisp Obsidian workspace feel */
+.rounded-2xl {
+  border-radius: 0.625rem;
+}
+.rounded-xl {
+  border-radius: 0.5rem;
+}
+
+/* Sleek Obsidian scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ob-border-strong);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ob-text-faint);
+}
+
+/* Range sliders */
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--ob-border-strong);
+  cursor: pointer;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: var(--slider-accent, var(--ob-accent));
+  border: 2px solid var(--ob-canvas);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.16);
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: var(--slider-accent, var(--ob-accent));
+  border: 2px solid var(--ob-canvas);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dark-mode surface & ink pairing */
+.dark .bg-white {
+  background-color: var(--ob-surface);
+}
+.dark .bg-\[\#F7F6F2\],
+.dark .bg-\[\#FAF9F6\],
+.dark .bg-\[\#F5F8FA\],
+.dark .bg-\[\#F4F2EC\],
+.dark .bg-\[\#F2F0EA\],
+.dark .bg-\[\#F0EEE8\],
+.dark .bg-\[\#EFEDE7\] {
+  background-color: var(--ob-surface-alt);
+}
+.dark .bg-\[\#ECE9E1\],
+.dark .bg-\[\#EBE8E0\],
+.dark .bg-\[\#E9E6DE\],
+.dark .bg-\[\#E5E1D8\] {
+  background-color: var(--ob-hover);
+}
+.dark pre {
+  background-color: var(--ob-code-bg);
+}
+.dark .border-\[\#DCD8CE\],
+.dark .border-\[\#E3E0D8\],
+.dark .border-\[\#ECE9E1\],
+.dark .border-\[\#D8D4CA\],
+.dark .border-\[\#D4CFC4\],
+.dark .border-\[\#C6C1B5\],
+.dark .border-\[\#D4DFE8\],
+.dark .border-\[\#C8D6E2\],
+.dark .border-\[\#C6D4E0\] {
+  border-color: var(--ob-border);
+}
+.dark .divide-\[\#ECE9E1\] > :not(:first-child) {
+  border-color: var(--ob-border);
+}
+.dark .text-\[\#1F2421\],
+.dark .text-\[\#2C332F\],
+.dark .text-\[\#3B433E\],
+.dark .text-\[\#3F4843\] {
+  color: var(--ob-text);
+}
+.dark .text-\[\#4A524D\],
+.dark .text-\[\#4F5852\],
+.dark .text-\[\#525B56\],
+.dark .text-\[\#4A5D70\] {
+  color: var(--ob-text-muted);
+}
+.dark .text-\[\#6B736E\],
+.dark .text-\[\#6E7570\],
+.dark .text-\[\#7B827E\],
+.dark .text-\[\#8B928E\] {
+  color: var(--ob-text-faint);
+}
+.dark .text-\[\#2F5D46\],
+.dark .text-\[\#224735\],
+.dark .text-\[\#1D3529\],
+.dark .text-\[\#284737\],
+.dark .text-\[\#2C4739\] {
+  color: var(--ob-green);
+}
+.dark .text-\[\#A45322\],
+.dark .text-\[\#87431A\],
+.dark .text-\[\#6B3212\],
+.dark .text-\[\#4C2812\] {
+  color: var(--ob-amber);
+}
+.dark .text-\[\#2B4660\],
+.dark .text-\[\#1B2F42\] {
+  color: var(--ob-blue);
+}
+.dark .bg-\[\#EDF3F0\],
+.dark .bg-\[\#EDF3F0\]\/60,
+.dark .bg-\[\#EDF3F0\]\/55 {
+  background-color: var(--ob-green-soft);
+}
+.dark .border-\[\#C9D8CE\],
+.dark .border-\[\#CBDAD0\],
+.dark .border-\[\#CBD8CE\],
+.dark .border-\[\#B8CEBF\],
+.dark .border-\[\#C4D7CA\] {
+  border-color: var(--ob-green-border);
+}
+.dark .bg-\[\#F8EFE9\],
+.dark .bg-\[\#F8EFE9\]\/60,
+.dark .bg-\[\#FDF4ED\],
+.dark .bg-\[\#FDF4ED\]\/70 {
+  background-color: var(--ob-amber-soft);
+}
+.dark .border-\[\#E6CEBE\],
+.dark .border-\[\#E8CEBE\],
+.dark .border-\[\#E9CBB5\],
+.dark .border-\[\#D9B69E\],
+.dark .border-\[\#E6C9B2\] {
+  border-color: var(--ob-amber-border);
+}
+.dark .bg-\[\#EDF2F6\] {
+  background-color: var(--ob-blue-soft);
+}
+.dark .hover\:bg-\[\#FAF9F6\]:hover,
+.dark .hover\:bg-\[\#F2EFE8\]:hover,
+.dark .hover\:bg-\[\#ECE9E1\]:hover,
+.dark .hover\:bg-\[\#E7E3D9\]:hover {
+  background-color: var(--ob-hover);
+}
+.dark .hover\:text-\[\#1F2421\]:hover {
+  color: #FFFFFF;
+}
+.dark .bg-\[\#DCE9E1\] {
+  background-color: rgba(94, 194, 142, 0.22);
+  color: #DCF5E7;
+}
+
+/* Keep schematic technical SVG diagrams crisp in dark mode */
+.dark svg[aria-label*="תרשים"],
+.dark svg[aria-label*="תכנית"],
+.dark svg[aria-label*="השוואת"],
+.dark svg[aria-label*="תוצאת"] {
+  background-color: #F3F5F8;
+  border-radius: 0.45rem;
+  padding: 0.25rem;
+}
+
+/* Clean inline code in dark mode */
+.dark code.bg-white {
+  background-color: var(--ob-code-bg);
+  color: var(--ob-text);
+  border-color: var(--ob-border-strong);
+}
+
+/* Crisp active segmented tabs in dark mode */
+.dark .shadow-sm.bg-white {
+  background-color: var(--ob-surface);
+  color: #FFFFFF;
+  border: 1px solid var(--ob-border-strong);
+}
+
+/* Clean print / Save as PDF styling for Page Reader Mode */
+@media print {
+  html, body {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+  }
+  aside, header, footer {
+    display: none !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  section[id^="page-sec-"] {
+    break-before: page;
+  }
+  section[id^="page-sec-"]:first-child {
+    break-before: auto;
+  }
+}
+
